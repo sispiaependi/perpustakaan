@@ -1,59 +1,90 @@
-<x-layouts::auth :title="__('Log in')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Log in to your account')" :description="__('Enter your email and password below to log in')" />
+<?php
 
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
+use Livewire\Component;
+use Livewire\Attributes\Computed;
+use Livewire\WithPagination;
+use App\Models\Category;
 
-        <x-passkey-verify />
+new class extends Component
+{
+    use WithPagination;
 
-        <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-6">
-            @csrf
+    #[Computed]
+    public function categories()
+    {
+        return Category::paginate(10);
+    }
 
-            <!-- Email Address -->
-            <flux:input
-                name="email"
-                :label="__('Email address')"
-                :value="old('email')"
-                type="email"
-                required
-                autofocus
-                autocomplete="email"
-                placeholder="email@example.com"
-            />
+     public function edit($id){
+        $this->dispatch('edit-category', id: $id);
+    }
 
-            <!-- Password -->
-            <div class="relative">
-                <flux:input
-                    name="password"
-                    :label="__('Password')"
-                    type="password"
-                    required
-                    autocomplete="current-password"
-                    :placeholder="__('Password')"
-                    viewable
-                />
+};
+?>
 
-                @if (Route::has('password.request'))
-                    <flux:link class="absolute top-0 text-sm end-0" :href="route('password.request')" wire:navigate>
-                        {{ __('Forgot your password?') }}
-                    </flux:link>
-                @endif
-            </div>
+<div class="max-w-7xl mx-auto space-y-4">
+    <flux:heading size="xl" class="text-zinc-800 dark:text-white">Category</flux:heading>
+    <flux:subheading size="lg" class="text-zinc-600 dark:text-zinc-400">Manage your categories</flux:subheading>
+    <flux:separator variant="subtle" />
 
-            <!-- Remember Me -->
-            <flux:checkbox name="remember" :label="__('Remember me')" :checked="old('remember')" />
+    <flux:modal.trigger name="create-category">
+        <flux:button variant="primary" icon="plus" color="primary">Add Category</flux:button>
+    </flux:modal.trigger>
 
-            <div class="flex items-center justify-end">
-                <flux:button variant="primary" type="submit" class="w-full" data-test="login-button">
-                    {{ __('Log in') }}
-                </flux:button>
-            </div>
-        </form>
+    <livewire:category.create />
+    <livewire:category.edit />
+    <x-flash-message />
 
-        <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Don\'t have an account?') }}</span>
-            <flux:link :href="route('register')" wire:navigate>{{ __('Sign up') }}</flux:link>
-        </div>
+    {{-- table --}}
+    <div class="overflow-x-auto">
+       <flux:table :paginate="$this->categories">
+            <flux:table.columns>
+                <flux:table.column>No</flux:table.column>
+                <flux:table.column >Name</flux:table.column>
+                <flux:table.column>Description</flux:table.column>
+                <flux:table.column >Created At</flux:table.column>
+                <flux:table.column>Action</flux:table.column>
+            </flux:table.columns>
+
+            <flux:table.rows>
+                @foreach ($this->categories as $category)
+                    <flux:table.row :key="$category->id">
+
+                       <flux:table.cell>
+                           {{ $loop->iteration + $this->categories->firstItem() - 1 }}
+                       </flux:table.cell>
+
+                        <flux:table.cell class="flex items-center gap-3">
+                            {{ $category->name }}
+                        </flux:table.cell>
+
+                        <flux:table.cell class="text-zinc-500 dark:text-zinc-400">
+                            {{ $category->description ?? '-' }}
+                        </flux:table.cell>
+
+                        <flux:table.cell class="whitespace-nowrap">{{ $category->created_at->diffForHumans() }}</flux:table.cell>
+
+                        <flux:table.cell>
+
+
+                            <flux:dropdown>
+                                <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal" inset="top bottom"></flux:button>
+
+                                <flux:menu>
+                                    <flux:menu.item icon="pencil" wire:click="edit({{ $category->id }})">Edit</flux:menu.item>
+
+                                    <flux:menu.separator />
+
+                                    {{-- <flux:menu.item variant="danger" icon="trash" wire:click="$dispatch('confirm-delete', id: $category->id)">Delete</flux:menu.item> --}}
+                                    <flux:menu.item variant="danger" icon="trash" wire:click="$dispatch('confirm-delete', {id: {{ $category->id }}})">Delete</flux:menu.item>
+                                </flux:menu>
+                            </flux:dropdown>
+                        </flux:table.cell>
+                    </flux:table.row>
+                @endforeach
+            </flux:table.rows>
+        </flux:table>
+
+
     </div>
-</x-layouts::auth>
+</div>

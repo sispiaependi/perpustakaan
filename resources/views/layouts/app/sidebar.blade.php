@@ -14,10 +14,9 @@
                 <flux:sidebar.group :heading="__('Platform')" class="grid">
                     <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                         {{ __('Dashboard') }}
-                    </flux:sidebar.item>
-
-                     <flux:sidebar.item icon="home" :href="route('categories.index')" :current="request()->routeIs('categories.index')" wire:navigate>
-                        {{ __('Categories') }}
+                        <flux:sidebar.item icon="home" :href="route('category.index')" :current="request()->routeIs('category.index')" wire:navigate>
+                            {{ __('Categories') }}
+                        </flux:sidebar.item>
                     </flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>

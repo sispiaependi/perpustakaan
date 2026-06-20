@@ -18,10 +18,7 @@ new class extends Component
 
 };
 
-
-
     
-
 ?>
 <div class="max-w-7xl mx-auto space-y-4">
     <flux:heading size="xl" class="text-zinc-800 dark:text-pink">Category</flux:heading>
